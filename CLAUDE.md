@@ -77,8 +77,8 @@ test: テストの追加・修正
 ## プロジェクト情報
 
 ### 技術スタック
-- バックエンド: `backend/`（Ruby on Rails 7.2, Ruby 3.3）
-- フロントエンド: `frontend/`（Next.js 15, TypeScript）
+- バックエンド: `backend/`（Ruby on Rails 7.2, Ruby 3.3）→ **Docker コンテナで動作**
+- フロントエンド: `frontend/`（Next.js 15, TypeScript）→ ローカルで動作
 - データベース: MySQL 8.4（Docker）
 - ドキュメント: `DOCS/`
 
@@ -92,14 +92,8 @@ test: テストの追加・修正
 
 ### 開発環境起動
 ```bash
-# DB 起動
+# DB + バックエンド（Rails）を Docker で起動
 docker compose up -d
-
-# バックエンド起動（ポート 3001）
-cd backend
-bundle install
-rails db:create db:migrate db:seed
-rails server
 
 # フロントエンド起動（ポート 3000）
 cd frontend
@@ -107,12 +101,15 @@ npm install
 npm run dev
 ```
 
-DB は `localhost:3306` で公開。
+バックエンドのログ確認:
+```bash
+docker compose logs -f backend
+```
 
-### Ruby のインストール（初回のみ）
-Windows では [RubyInstaller](https://rubyinstaller.org/downloads/) から
-**Ruby+Devkit 3.3.x** をダウンロードしてインストールする。
-インストール後、`ridk install` でネイティブ拡張ビルドツールもセットアップすること。
+DB + バックエンドの停止:
+```bash
+docker compose down
+```
 
 ---
 
