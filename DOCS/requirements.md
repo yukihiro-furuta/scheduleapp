@@ -49,7 +49,7 @@
 | フェーズ | 内容 | 技術概要 |
 |---|---|---|
 | Phase 1 | バニラJSプロトタイプ | HTML / CSS / JavaScript / localStorage |
-| Phase 2 | フルスタック実装 | React + TypeScript / Spring Boot + PostgreSQL |
+| Phase 2 | フルスタック実装 | Next.js + TypeScript / Ruby on Rails + MySQL |
 
 詳細は [技術スタック](tech-stack.md) を参照。
 
@@ -94,7 +94,7 @@
 | フェーズ | 完了の定義 |
 |---|---|
 | Phase 1 | カレンダー表示・CRUD・フィルター・D&D・レスポンシブ・localStorage永続化がすべて動作すること |
-| Phase 2 | Phase 1 の全条件を React 実装で満たし、`docker compose up` で起動、DBにデータが永続化されること |
+| Phase 2 | Phase 1 の全条件を Next.js 実装で満たし、`docker compose up` で起動、DBにデータが永続化されること |
 
 ---
 
@@ -105,7 +105,7 @@
 | Phase 1 設計・実装 | 2026-11-19 〜 2026-12-07 | ワイヤーフレーム確認・HTML/CSS/JS 実装 |
 | Phase 1 動作確認 | 2026-12-08 〜 2026-12-10 | 受け入れ条件 AC-01〜08 の確認 |
 | **Phase 1 完了** | **2026-12-10** | ✓ Phase 1 納品 |
-| Phase 2 設計・実装 | 2026-12-11 〜 2027-01-20 | React/Spring Boot 実装、Docker 環境構築 |
+| Phase 2 設計・実装 | 2026-12-11 〜 2027-01-20 | Next.js/Ruby on Rails 実装、Docker 環境構築 |
 | Phase 2 動作確認 | 2027-01-21 〜 2027-01-25 | 受け入れ条件 AC-09〜12 の確認 |
 | **Phase 2 完了** | **2027-01-25** | ✓ Phase 2 納品 |
 

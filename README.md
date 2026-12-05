@@ -9,11 +9,9 @@
 
 | レイヤー | 技術 | バージョン |
 |---|---|---|
-| フロントエンド | React + TypeScript | 19.3.1 / 7.0.2 |
-| ビルドツール | Vite | 8.3.8 |
-| バックエンド | Spring Boot (Java) | 3.4.0 / Java 21 |
-| データベース | PostgreSQL | 16.15 |
-| マイグレーション | Flyway | 10.x |
+| フロントエンド | Next.js + TypeScript | 15.x / 5.x |
+| バックエンド | Ruby on Rails | 7.2 / Ruby 3.3 |
+| データベース | MySQL | 8.4 |
 | コンテナ | Docker Compose | — |
 
 詳細は [DOCS/tech-stack.md](DOCS/tech-stack.md) を参照。
@@ -26,7 +24,6 @@
 
 - Docker Desktop
 - Node.js（npm 付属）
-- JDK 21
 
 ### 1. リポジトリをクローン
 
@@ -35,24 +32,16 @@ git clone https://github.com/yukihiro-furuta/scheduleapp.git
 cd scheduleapp
 ```
 
-### 2. データベースを起動
+### 2. DB + バックエンドを起動
 
 ```bash
 docker compose up -d
 ```
 
-PostgreSQL が `localhost:5433` で起動する。
+MySQL が `localhost:3306`、Rails が `localhost:3001` で起動する。  
+初回起動時にマイグレーションとシードデータが自動で適用される。
 
-### 3. バックエンドを起動
-
-```bash
-cd backend
-./mvnw spring-boot:run
-```
-
-`http://localhost:8080` で起動。Flyway が自動的にスキーマとテストデータを適用する。
-
-### 4. フロントエンドを起動
+### 3. フロントエンドを起動
 
 ```bash
 cd frontend
@@ -60,7 +49,7 @@ npm install
 npm run dev
 ```
 
-`http://localhost:5173` でアプリにアクセスできる。
+`http://localhost:3000` でアプリにアクセスできる。
 
 > **ポートが競合している場合**  
 > ポート番号は変更せず、占有プロセスを停止してから起動すること。  
@@ -88,22 +77,19 @@ npm run dev
 
 ```
 scheduleapp/
-├── backend/                  # Spring Boot バックエンド
-│   └── src/
-│       └── main/
-│           ├── java/         # エンティティ / リポジトリ / コントローラー
-│           └── resources/
-│               └── db/migration/   # Flyway マイグレーション SQL
-├── frontend/                 # React + TypeScript フロントエンド
-│   └── src/
-│       ├── api/              # バックエンド API クライアント
-│       ├── components/       # UI コンポーネント
-│       ├── hooks/            # カスタムフック
-│       ├── types/            # 型定義
-│       └── utils/            # ユーティリティ
+├── backend/                  # Ruby on Rails バックエンド（Docker）
+│   ├── app/
+│   │   ├── controllers/api/  # API コントローラー
+│   │   └── models/           # Active Record モデル
+│   ├── config/               # ルーティング・DB設定
+│   ├── db/migrate/           # Rails マイグレーション
+│   └── Dockerfile
+├── frontend/                 # Next.js フロントエンド（ローカル）
+│   └── src/app/              # App Router ページ・コンポーネント
+├── docker/mysql-init/        # MySQL 初期化 SQL
 ├── DOCS/                     # 設計ドキュメント
 ├── CLAUDE.md                 # Claude Code 開発ルール
-└── docker-compose.yml        # DB コンテナ定義
+└── docker-compose.yml        # DB + バックエンド コンテナ定義
 ```
 
 ---

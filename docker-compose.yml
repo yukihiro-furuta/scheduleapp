@@ -1,14 +1,47 @@
 services:
   db:
-    image: postgres:16
+    image: mysql:8.4
     environment:
-      POSTGRES_DB: scheduleapp
-      POSTGRES_USER: scheduleapp
-      POSTGRES_PASSWORD: scheduleapp
+      MYSQL_DATABASE: scheduleapp
+      MYSQL_USER: scheduleapp
+      MYSQL_PASSWORD: scheduleapp
+      MYSQL_ROOT_PASSWORD: rootpassword
     ports:
-      - "5433:5432"
+      - "3306:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "scheduleapp", "-pscheduleapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - bundle_cache:/usr/local/bundle
+    environment:
+      RAILS_ENV: development
+      DB_HOST: db
+      DB_USERNAME: scheduleapp
+      DB_PASSWORD: scheduleapp
+      DB_PORT: "3306"
+      PORT: "3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "bundle install &&
+             bin/rails db:create &&
+             bin/rails db:migrate &&
+             (bin/rails db:seed; true) &&
+             bin/rails server -b 0.0.0.0"
 
 volumes:
-  postgres_data:
+  mysql_data:
+  bundle_cache:

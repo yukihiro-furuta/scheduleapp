@@ -26,7 +26,7 @@ Issue 番号を記録する（以降のステップで使用）。
 | `feature/` | 機能追加 | `feature/issue-12-add-event-api` |
 | `fix/` | バグ修正 | `fix/issue-7-fix-date-validation` |
 | `docs/` | ドキュメント | `docs/issue-3-update-readme` |
-| `chore/` | 依存関係・設定変更 | `chore/issue-15-update-pom` |
+| `chore/` | 依存関係・設定変更 | `chore/issue-15-update-gemfile` |
 | `refactor/` | リファクタリング | `refactor/issue-9-extract-service` |
 | `test/` | テスト追加・修正 | `test/issue-11-add-unit-tests` |
 
@@ -76,32 +76,40 @@ test: テストの追加・修正
 
 ## プロジェクト情報
 
-### ディレクトリ構造
-- バックエンド: `backend/`（Spring Boot 3.4.x, Java 21）
-- フロントエンド: `frontend/`（将来追加予定）
+### 技術スタック
+- バックエンド: `backend/`（Ruby on Rails 7.2, Ruby 3.3）→ **Docker コンテナで動作**
+- フロントエンド: `frontend/`（Next.js 15, TypeScript）→ ローカルで動作
+- データベース: MySQL 8.4（Docker）
 - ドキュメント: `DOCS/`
 
 ### ポート一覧（変更禁止）
 
 | サービス | ポート | 備考 |
 |---------|--------|------|
-| バックエンド（Spring Boot） | **8080** | 変更不可 |
-| フロントエンド（Vite） | **5173** | 変更不可 |
-| DB（ホスト公開） | **5433** | コンテナ内部は 5432 |
+| バックエンド（Rails） | **3001** | 変更不可 |
+| フロントエンド（Next.js） | **3000** | 変更不可 |
+| DB（ホスト公開） | **3306** | コンテナ内部は 3306 |
 
 ### 開発環境起動
 ```bash
-# DB 起動
+# DB + バックエンド（Rails）を Docker で起動
 docker compose up -d
 
-# バックエンド起動（ポート 8080）
-cd backend && ./mvnw spring-boot:run
-
-# フロントエンド起動（ポート 5173）
-cd frontend && npm run dev
+# フロントエンド起動（ポート 3000）
+cd frontend
+npm install
+npm run dev
 ```
 
-DB は `localhost:5433` で公開（コンテナ内部は 5432）。
+バックエンドのログ確認:
+```bash
+docker compose logs -f backend
+```
+
+DB + バックエンドの停止:
+```bash
+docker compose down
+```
 
 ---
 
@@ -122,17 +130,17 @@ taskkill /PID <PID> /F
 # 3. 解消確認後にサーバーを起動
 ```
 
-### 具体例（バックエンド 8080 が競合している場合）
+### 具体例（バックエンド 3001 が競合している場合）
 
 ```powershell
-netstat -ano | findstr :8080
-# 出力例: TCP  0.0.0.0:8080  ...  LISTENING  12345
+netstat -ano | findstr :3001
+# 出力例: TCP  0.0.0.0:3001  ...  LISTENING  12345
 taskkill /PID 12345 /F
-cd backend && ./mvnw spring-boot:run
+cd backend && rails server
 ```
 
 ### ルール
 
 - ポートを変更してサーバーを起動することは禁止。
 - 競合プロセスを停止できない場合は、ユーザーに報告して指示を仰ぐ。
-- `vite.config.ts` の `server.port` や `application.properties` の `server.port` を動作確認のために書き換えることは禁止。
+- `next.config.ts` の `port` や `config/puma.rb` の `port` を動作確認のために書き換えることは禁止。
