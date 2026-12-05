@@ -2,6 +2,7 @@ package com.scheduleapp.dto;
 
 import com.scheduleapp.entity.EventCategory;
 import com.scheduleapp.entity.EventStatus;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -55,4 +56,16 @@ public class EventRequest {
 
     public EventCategory getCategory() { return category; }
     public void setCategory(EventCategory category) { this.category = category; }
+
+    @AssertTrue(message = "endDate must be on or after startDate")
+    public boolean isEndDateValid() {
+        if (startDate == null || endDate == null) return true;
+        return !endDate.isBefore(startDate);
+    }
+
+    @AssertTrue(message = "endTime must be on or after startTime")
+    public boolean isEndTimeValid() {
+        if (startTime == null || endTime == null) return true;
+        return !endTime.isBefore(startTime);
+    }
 }
