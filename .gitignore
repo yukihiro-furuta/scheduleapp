@@ -1,0 +1,32 @@
+# ===== Maven (旧バックエンド残骸) =====
+backend/.mvn/
+
+# ===== Ruby / Rails =====
+backend/.bundle/
+backend/vendor/bundle/
+backend/log/*.log
+backend/tmp/
+backend/storage/
+backend/public/assets/
+backend/db/schema.rb
+backend/Gemfile.lock
+
+# ===== Next.js =====
+frontend/.next/
+frontend/out/
+frontend/node_modules/
+frontend/.env*.local
+
+# ===== Node =====
+node_modules/
+npm-debug.log*
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Editor =====
+.vscode/settings.json
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,21 @@
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  collation: utf8mb4_unicode_ci
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV.fetch("DB_USERNAME", "scheduleapp") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "scheduleapp") %>
+  host: <%= ENV.fetch("DB_HOST", "127.0.0.1") %>
+  port: <%= ENV.fetch("DB_PORT", "3306") %>
+
+development:
+  <<: *default
+  database: scheduleapp
+
+test:
+  <<: *default
+  database: scheduleapp_test
+
+production:
+  <<: *default
+  database: scheduleapp_production
