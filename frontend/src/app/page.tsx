@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useEvents } from '../hooks/useEvents'
+import { updateEvent } from '../api/events'
 import { getCurrentMonth, getPrevMonth, getNextMonth } from '../utils/dateUtils'
 import { Header } from '../components/Header/Header'
 import { FilterTabs } from '../components/FilterTabs/FilterTabs'
@@ -40,6 +41,29 @@ export default function Page() {
     setEditingEvent(event)
   }
 
+  async function handleMove(eventId: string, newStartDate: string) {
+    const event = events.find(e => e.id === eventId)
+    if (!event || event.startDate === newStartDate) return
+
+    let newEndDate: string | null = null
+    if (event.endDate) {
+      const durationMs = new Date(event.endDate).getTime() - new Date(event.startDate).getTime()
+      newEndDate = new Date(new Date(newStartDate).getTime() + durationMs).toISOString().slice(0, 10)
+    }
+
+    await updateEvent(eventId, {
+      title: event.title,
+      description: event.description,
+      startDate: newStartDate,
+      endDate: newEndDate,
+      startTime: event.startTime ? event.startTime.slice(0, 5) : null,
+      endTime: event.endTime ? event.endTime.slice(0, 5) : null,
+      status: event.status,
+      category: event.category,
+    })
+    refresh()
+  }
+
   return (
     <div className={styles.app}>
       <Header activeView={activeView} onViewChange={setActiveView} />
@@ -60,6 +84,7 @@ export default function Page() {
             events={events}
             currentMonth={currentMonth}
             onEdit={openDetail}
+            onMove={handleMove}
             onDateClick={date => { setCreateDate(date); setShowCreateModal(true); }}
           />
         )}

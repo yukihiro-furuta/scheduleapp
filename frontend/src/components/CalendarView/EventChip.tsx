@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { EventResponse } from '../../types/event';
 import styles from './EventChip.module.css';
 
@@ -13,10 +14,20 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 export function EventChip({ event, onEdit }: EventChipProps) {
+  const [isDragging, setIsDragging] = useState(false);
+
   return (
     <div
-      className={`${styles.chip} ${STATUS_CLASS[event.status]}`}
+      className={`${styles.chip} ${STATUS_CLASS[event.status]} ${isDragging ? styles.dragging : ''}`}
       title={event.title}
+      draggable
+      onDragStart={e => {
+        e.stopPropagation();
+        e.dataTransfer.setData('eventId', event.id);
+        e.dataTransfer.effectAllowed = 'move';
+        setIsDragging(true);
+      }}
+      onDragEnd={() => setIsDragging(false)}
       onClick={e => { e.stopPropagation(); onEdit(event); }}
       role="button"
       tabIndex={0}
