@@ -1,91 +1,93 @@
-# AWS デプロイ手順
+# デプロイ手順
 
-## 前提条件
+## 構成
 
-- AWS CLI 設定済み（`aws configure` または IAM ロール）
-- Terraform インストール済み
-- Git インストール済み
+| サービス | 実行場所 | ポート |
+|---------|---------|--------|
+| フロントエンド（Next.js） | EC2（本番ビルド） | 3000 |
+| バックエンド（Rails） | EC2 Docker | 3001 |
+| DB（MySQL） | EC2 Docker | 3306 |
 
----
-
-## Step 1: SSH キーペア作成
-
-```bash
-cd terraform
-
-aws ec2 create-key-pair \
-  --key-name scheduleapp-key \
-  --region ap-northeast-1 \
-  --query 'KeyMaterial' \
-  --output text > scheduleapp-key.pem
-
-# Windows の場合（PowerShell）
-icacls scheduleapp-key.pem /inheritance:r /grant:r "$env:USERNAME:R"
-```
+- EC2 パブリック IP: `35.75.52.29`
+- PEM キー: `terraform/scheduleapp-key.pem`
 
 ---
 
-## Step 2: Terraform でインフラ構築
+## 初回デプロイ
 
 ```bash
+# 1. Terraform でインフラ構築
 cd terraform
-
 terraform init
-terraform plan    # 変更内容を確認
-terraform apply   # 実行（yes で確定）
-```
+terraform apply
 
-完了すると以下が出力される：
+# 2. SSH で EC2 に接続
+ssh -i scheduleapp-key.pem ec2-user@35.75.52.29
 
-```
-Outputs:
-public_ip    = "x.x.x.x"
-ssh_command  = "ssh -i scheduleapp-key.pem ec2-user@x.x.x.x"
-frontend_url = "http://x.x.x.x:3000"
-backend_url  = "http://x.x.x.x:3001"
-```
-
----
-
-## Step 3: EC2 にアプリをデプロイ
-
-```bash
-# SSH 接続（EC2 の起動完了まで 1〜2 分待つ）
-ssh -i scheduleapp-key.pem ec2-user@<public_ip>
-
-# リポジトリをクローン
+# 3. リポジトリをクローン
 git clone https://github.com/yukihiro-furuta/scheduleapp.git
 cd scheduleapp
 
-# Rails + MySQL を起動
+# 4. バックエンド（Docker）起動
 docker compose up -d
 
-# マイグレーション完了を確認（初回は 1 分ほどかかる）
-docker compose logs -f backend
-
-# フロントエンドをビルド・起動
+# 5. フロントエンドビルド・起動
 cd frontend
 npm install
 npm run build
-npm start &
+nohup node_modules/.bin/next start -p 3000 > ~/frontend.log 2>&1 &
 ```
 
 ---
 
-## Step 4: アクセス確認
+## コード変更後の再デプロイ
 
-| 画面 | URL |
-|---|---|
-| フロントエンド | `http://<public_ip>:3000` |
-| バックエンド API | `http://<public_ip>:3001/api/events` |
-
----
-
-## インフラ削除（課金停止）
+mainブランチにマージ後、EC2に反映する手順。
 
 ```bash
-cd terraform
-terraform destroy    # yes で確定
+# 1. ローカルから SSH で接続
+ssh -i terraform/scheduleapp-key.pem ec2-user@35.75.52.29
+
+# 2. 最新コードを取得
+cd scheduleapp
+git pull origin main
+
+# 3. フロントエンドを再ビルド・再起動
+cd frontend
+npm install
+npm run build
+
+# 旧プロセスを停止
+kill $(pgrep -f next-server)
+
+# 新プロセスをバックグラウンドで起動
+nohup node_modules/.bin/next start -p 3000 > ~/frontend.log 2>&1 &
+
+# 4. バックエンドに変更がある場合は Docker を再起動
+cd ..
+docker compose down
+docker compose up -d
 ```
 
-> **注意**: Elastic IP は EC2 停止中でも課金される。使わない時は `terraform destroy` で削除すること。
+---
+
+## 動作確認
+
+```bash
+# フロントエンドのログ確認
+cat ~/frontend.log
+
+# バックエンドのログ確認
+docker compose logs -f backend
+
+# ポート確認
+ss -tlnp | grep -E '3000|3001'
+```
+
+---
+
+## SSH 接続コマンド（早見）
+
+```bash
+ssh -i terraform/scheduleapp-key.pem ec2-user@35.75.52.29
+```
