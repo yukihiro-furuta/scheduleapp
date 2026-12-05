@@ -9,9 +9,10 @@ interface CalendarCellProps {
   events: EventResponse[];
   isToday: boolean;
   onEdit: (event: EventResponse) => void;
+  onDateClick?: (dateStr: string) => void;
 }
 
-export function CalendarCell({ dateStr, events, isToday, onEdit }: CalendarCellProps) {
+export function CalendarCell({ dateStr, events, isToday, onEdit, onDateClick }: CalendarCellProps) {
   if (dateStr === null) {
     return <div className={`${styles.cell} ${styles.otherMonth}`} />;
   }
@@ -21,7 +22,10 @@ export function CalendarCell({ dateStr, events, isToday, onEdit }: CalendarCellP
   const extra = events.length - MAX_CHIPS;
 
   return (
-    <div className={`${styles.cell} ${isToday ? styles.today : ''}`}>
+    <div
+      className={`${styles.cell} ${isToday ? styles.today : ''}`}
+      onClick={() => onDateClick?.(dateStr)}
+    >
       <span className={styles.dateNumber}>{day}</span>
       {visible.map(ev => <EventChip key={ev.id} event={ev} onEdit={onEdit} />)}
       {extra > 0 && <span className={styles.moreLabel}>+{extra} more</span>}

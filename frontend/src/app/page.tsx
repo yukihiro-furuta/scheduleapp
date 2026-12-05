@@ -22,6 +22,7 @@ export default function Page() {
     setActiveView(window.matchMedia('(min-width: 768px)').matches ? 'calendar' : 'list')
   }, [])
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const [createDate, setCreateDate] = useState<string | undefined>(undefined)
   const [viewingEvent, setViewingEvent] = useState<EventResponse | null>(null)
   const [editingEvent, setEditingEvent] = useState<EventResponse | null>(null)
   const {
@@ -50,12 +51,17 @@ export default function Page() {
           onPrev={() => setCurrentMonth(getPrevMonth(currentMonth))}
           onNext={() => setCurrentMonth(getNextMonth(currentMonth))}
           onToday={() => setCurrentMonth(getCurrentMonth())}
-          onCreateClick={() => setShowCreateModal(true)}
+          onCreateClick={() => { setCreateDate(undefined); setShowCreateModal(true); }}
         />
         {loading && <div className={styles.loading}>読み込み中...</div>}
         {error && <div className={styles.error}>{error}</div>}
         {!loading && !error && activeView === 'calendar' && (
-          <CalendarView events={events} currentMonth={currentMonth} onEdit={openDetail} />
+          <CalendarView
+            events={events}
+            currentMonth={currentMonth}
+            onEdit={openDetail}
+            onDateClick={date => { setCreateDate(date); setShowCreateModal(true); }}
+          />
         )}
         {!loading && !error && activeView === 'list' && (
           <ListView events={events} onEdit={openDetail} />
@@ -65,6 +71,7 @@ export default function Page() {
         <CreateModal
           onClose={() => setShowCreateModal(false)}
           onCreated={refresh}
+          initialDate={createDate}
         />
       )}
       {viewingEvent && (
