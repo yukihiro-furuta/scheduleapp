@@ -11,9 +11,10 @@ interface CalendarCellProps {
   isToday: boolean;
   onEdit: (event: EventResponse) => void;
   onDrop?: (eventId: string, newDate: string) => void;
+  onDateClick?: (dateStr: string) => void;
 }
 
-export function CalendarCell({ dateStr, events, isToday, onEdit, onDrop }: CalendarCellProps) {
+export function CalendarCell({ dateStr, events, isToday, onEdit, onDrop, onDateClick }: CalendarCellProps) {
   const [isDragOver, setIsDragOver] = useState(false);
 
   if (dateStr === null) {
@@ -27,6 +28,7 @@ export function CalendarCell({ dateStr, events, isToday, onEdit, onDrop }: Calen
   return (
     <div
       className={`${styles.cell} ${isToday ? styles.today : ''} ${isDragOver ? styles.dragOver : ''}`}
+      onClick={() => onDateClick?.(dateStr)}
       onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setIsDragOver(true); }}
       onDragLeave={() => setIsDragOver(false)}
       onDrop={e => {

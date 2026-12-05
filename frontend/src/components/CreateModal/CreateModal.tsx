@@ -7,12 +7,13 @@ import styles from './CreateModal.module.css';
 interface Props {
   onClose: () => void;
   onCreated: () => void;
+  initialDate?: string;
 }
 
-export function CreateModal({ onClose, onCreated }: Props) {
+export function CreateModal({ onClose, onCreated, initialDate }: Props) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [startDate, setStartDate] = useState('');
+  const [startDate, setStartDate] = useState(initialDate ?? '');
   const [endDate, setEndDate] = useState('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');

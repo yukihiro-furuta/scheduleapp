@@ -11,9 +11,10 @@ interface CalendarViewProps {
   currentMonth: string;
   onEdit: (event: EventResponse) => void;
   onMove?: (eventId: string, newStartDate: string) => void;
+  onDateClick?: (dateStr: string) => void;
 }
 
-export function CalendarView({ events, currentMonth, onEdit, onMove }: CalendarViewProps) {
+export function CalendarView({ events, currentMonth, onEdit, onMove, onDateClick }: CalendarViewProps) {
   const grid = useMemo(() => buildCalendarGrid(currentMonth), [currentMonth]);
 
   const eventsByDate = useMemo(() => {
@@ -42,6 +43,7 @@ export function CalendarView({ events, currentMonth, onEdit, onMove }: CalendarV
               isToday={dateStr ? isToday(dateStr) : false}
               onEdit={onEdit}
               onDrop={onMove}
+              onDateClick={onDateClick}
             />
           ))}
         </div>
