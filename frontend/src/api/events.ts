@@ -34,7 +34,18 @@ export async function createEvent(payload: CreateEventPayload): Promise<EventRes
   const res = await fetch('/api/events', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      event: {
+        title: payload.title,
+        description: payload.description,
+        start_date: payload.startDate,
+        end_date: payload.endDate,
+        start_time: payload.startTime,
+        end_time: payload.endTime,
+        status: payload.status,
+        category: payload.category,
+      },
+    }),
   });
   if (!res.ok) {
     const text = await res.text();
@@ -47,7 +58,18 @@ export async function updateEvent(id: string, payload: CreateEventPayload): Prom
   const res = await fetch(`/api/events/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      event: {
+        title: payload.title,
+        description: payload.description,
+        start_date: payload.startDate,
+        end_date: payload.endDate,
+        start_time: payload.startTime,
+        end_time: payload.endTime,
+        status: payload.status,
+        category: payload.category,
+      },
+    }),
   });
   if (!res.ok) {
     const text = await res.text();
