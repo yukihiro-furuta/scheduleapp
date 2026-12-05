@@ -31,32 +31,29 @@
 
 | 種別 | 技術 | バージョン | 選定理由 |
 |---|---|---|---|
-| フレームワーク | React | **19.3.1** | コンポーネント単位での状態管理に適しており、カレンダーUIのような複雑なUIを構築しやすい |
-| 型システム | TypeScript | **7.0.2** | 型安全性によるバグの早期発見。IDE補完による開発効率向上 |
-| ビルドツール | Vite | **8.3.8** | 高速なHMR（ホットリロード）と軽量なバンドル |
-| Reactプラグイン | @vitejs/plugin-react | **6.1.2** | Vite 上で React の Fast Refresh を有効化 |
+| フレームワーク | Next.js | **15.x** | App Router によるファイルベースルーティング。SSR/SSG 対応でパフォーマンスに優れる |
+| UIライブラリ | React | **19.x** | コンポーネント単位での状態管理に適しており、カレンダーUIのような複雑なUIを構築しやすい |
+| 型システム | TypeScript | **5.x** | 型安全性によるバグの早期発見。IDE補完による開発効率向上 |
 | スタイル | CSS Modules | — | コンポーネントスコープのスタイルで命名衝突を防止。外部UIライブラリ不使用 |
-| Linter | oxlint | **1.90.0** | Rust 製の高速 Linter。ESLint 互換ルールセット |
 
 ### 2.2 バックエンド
 
 | 種別 | 技術 | バージョン | 選定理由 |
 |---|---|---|---|
-| フレームワーク | Spring Boot | **3.4.0** | Javaの標準的なWebフレームワーク。REST APIの構築が容易 |
-| 言語 | Java | **21**（LTS） | Spring Bootの主要言語。長期サポート版を採用 |
-| ORM | Spring Data JPA / Hibernate | **6.6.2** | SQLを直接書かずにDB操作が可能。エンティティとテーブルのマッピングを自動化 |
-| DB | PostgreSQL | **16.15** | オープンソースで高信頼性。UUID型・TIMESTAMPTZ型などの豊富な型をネイティブサポート |
-| マイグレーション | Flyway | **10.x**（Spring Boot 管理） | SQLファイルによるスキーマバージョン管理。チーム開発・環境間差異を防止 |
-| コンテナ | Docker Compose | — | `docker compose up` 一コマンドでDB含む全環境を起動できる |
+| フレームワーク | Ruby on Rails | **7.2** | REST API（APIモード）の構築が容易。Active Record によるDB操作が直感的 |
+| 言語 | Ruby | **3.3** | Rails の主要言語。簡潔な記述で高い開発生産性 |
+| ORM | Active Record | — | Rails 標準。マイグレーション・バリデーション・クエリ構築を一元管理 |
+| DB | MySQL | **8.4** | 高信頼性・高パフォーマンスのリレーショナルDB。Rails との親和性が高い |
+| コンテナ | Docker Compose | — | `docker compose up` 一コマンドでDB+バックエンドを同時起動できる |
 
 ### 2.3 開発・実行環境
 
 | 項目 | 内容 |
 |---|---|
-| 必要ツール | Docker Desktop / Node.js / JDK 21 |
-| フロントエンド起動 | `npm run dev`（Vite 開発サーバー、ポート **5173**） |
-| バックエンド起動 | `./mvnw spring-boot:run`（ポート **8080**） |
-| DB接続先 | `localhost:**5433**` / DB名: `scheduleapp`（コンテナ内部ポート: 5432） |
+| 必要ツール | Docker Desktop / Node.js |
+| フロントエンド起動 | `npm run dev`（Next.js 開発サーバー、ポート **3000**、ローカル実行） |
+| バックエンド起動 | `docker compose up -d`（Rails、ポート **3001**、Docker） |
+| DB接続先 | `localhost:**3306**` / DB名: `scheduleapp_development`（コンテナ内部ポート: 3306） |
 
 ---
 
@@ -80,3 +77,7 @@
 | 外部ドラッグ&ドロップライブラリ | HTML5 DnD APIで要件を満たすため |
 | Redux / Zustand等状態管理ライブラリ | 単一ユーザーの小規模アプリのためReact標準のstateで十分 |
 | GraphQL | RESTで要件を満たすため |
+| Vite（単体） | Next.js に内包されたビルド環境を利用するため |
+| Spring Boot / Java | Ruby on Rails に移行済み |
+| PostgreSQL | MySQL に移行済み |
+| Flyway | Rails の ActiveRecord マイグレーションに移行済み |

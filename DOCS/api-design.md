@@ -6,7 +6,7 @@
 | バージョン | 1.0 |
 | 関連ドキュメント | [要件定義書](requirements.md) / [データ設計書](data-design.md) |
 
-> Phase 1（バニラJS / localStorage）ではAPIは存在しない。本書は Phase 2（Spring Boot + PostgreSQL）の仕様を記載する。
+> Phase 1（バニラJS / localStorage）ではAPIは存在しない。本書は Phase 2（Ruby on Rails + MySQL）の仕様を記載する。
 
 ---
 
@@ -14,11 +14,11 @@
 
 | 項目 | 内容 |
 |---|---|
-| ベースURL | `http://localhost:8080` |
+| ベースURL | `http://localhost:3001` |
 | Content-Type | `application/json` |
 | 文字コード | UTF-8 |
 | 認証 | なし（ローカル環境のみ） |
-| CORS | `http://localhost:5173`（Vite開発サーバー）のみ許可 |
+| CORS | `http://localhost:3000`（Next.js開発サーバー）のみ許可 |
 
 ---
 
@@ -43,9 +43,10 @@
   "description": "議事録をまとめる",
   "startDate":   "2026-11-25",
   "endDate":     "2026-11-25",
-  "startTime":   "10:00",
-  "endTime":     "11:00",
+  "startTime":   "10:00:00",
+  "endTime":     "11:00:00",
   "status":      "planned",
+  "category":    "work",
   "createdAt":   "2026-11-24T09:00:00Z",
   "updatedAt":   "2026-11-24T09:00:00Z"
 }
@@ -61,6 +62,7 @@
 | startTime | string \| null | ✓ | 開始時刻（null = 終日） |
 | endTime | string \| null | ✓ | 終了時刻 |
 | status | string | — | `planned` / `in_progress` / `completed` |
+| category | string | — | `work` / `private` / `other` |
 | createdAt | string (ISO8601) | — | 作成日時 |
 | updatedAt | string (ISO8601) | — | 更新日時 |
 
@@ -76,6 +78,7 @@
 | パラメーター | 型 | 必須 | 説明 | 例 |
 |---|---|---|---|---|
 | status | string | — | ステータスで絞り込み | `?status=planned` |
+| category | string | — | カテゴリーで絞り込み | `?category=work` |
 | month | string | — | 指定月に該当するイベントを返す（YYYY-MM形式） | `?month=2026-11` |
 
 ### レスポンス
@@ -124,13 +127,16 @@
 
 ```json
 {
-  "title":       "週次ミーティング",
-  "description": "議事録をまとめる",
-  "startDate":   "2026-11-25",
-  "endDate":     "2026-11-25",
-  "startTime":   "10:00",
-  "endTime":     "11:00",
-  "status":      "planned"
+  "event": {
+    "title":       "週次ミーティング",
+    "description": "議事録をまとめる",
+    "startDate":   "2026-11-25",
+    "endDate":     "2026-11-25",
+    "startTime":   "10:00",
+    "endTime":     "11:00",
+    "status":      "planned",
+    "category":    "work"
+  }
 }
 ```
 
@@ -143,6 +149,7 @@
 | startTime | — | 有効な時刻（HH:MM） |
 | endTime | — | startTime以降（startTimeが指定された場合） |
 | status | ✓ | `planned` / `in_progress` / `completed` |
+| category | ✓ | `work` / `private` / `other` |
 
 ### レスポンス
 
@@ -151,14 +158,10 @@
 { ...作成されたイベントオブジェクト... }
 ```
 
-**400 Bad Request**
+**422 Unprocessable Entity**
 ```json
 {
-  "error": "Validation failed",
-  "details": {
-    "title": "タイトルは必須です",
-    "startDate": "開始日は必須です"
-  }
+  "errors": ["タイトルは必須です", "開始日は必須です"]
 }
 ```
 
@@ -186,7 +189,7 @@ POST と同じ形式。全フィールドを送信すること（部分更新は
 { ...更新されたイベントオブジェクト... }
 ```
 
-**404 Not Found** / **400 Bad Request** — POST と同様の形式
+**404 Not Found** / **422 Unprocessable Entity** — POST と同様の形式
 
 ---
 
@@ -216,13 +219,15 @@ POST と同じ形式。全フィールドを送信すること（部分更新は
 
 | HTTPステータス | 状況 |
 |---|---|
-| 400 Bad Request | バリデーションエラー |
+| 422 Unprocessable Entity | バリデーションエラー |
 | 404 Not Found | 指定IDのイベントが存在しない |
 | 500 Internal Server Error | サーバー内部エラー |
 
 ```json
-{
-  "error": "エラーの概要",
-  "details": { "フィールド名": "詳細メッセージ" }
-}
+{ "errors": ["エラーメッセージ1", "エラーメッセージ2"] }
+```
+
+404の場合:
+```json
+{ "error": "Event not found" }
 ```
