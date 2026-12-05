@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -53,7 +52,7 @@ public class EventService {
             events = repository.findAll();
         }
 
-        return events.stream().map(EventResponse::from).collect(Collectors.toList());
+        return events.stream().map(EventResponse::from).toList();
     }
 
     public EventResponse findById(UUID id) {
@@ -76,10 +75,9 @@ public class EventService {
 
     @Transactional
     public void delete(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new EventNotFoundException(id);
-        }
-        repository.deleteById(id);
+        Event event = repository.findById(id)
+                .orElseThrow(() -> new EventNotFoundException(id));
+        repository.delete(event);
     }
 
     private Event toEntity(EventRequest req) {
