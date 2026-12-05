@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useEvents } from '../hooks/useEvents'
 import { getCurrentMonth, getPrevMonth, getNextMonth } from '../utils/dateUtils'
 import { Header } from '../components/Header/Header'
@@ -15,12 +15,12 @@ import { DetailModal } from '../components/DetailModal/DetailModal'
 import type { EventResponse, ViewMode } from '../types/event'
 import styles from './page.module.css'
 
-function getDefaultView(): ViewMode {
-  return window.matchMedia('(min-width: 768px)').matches ? 'calendar' : 'list'
-}
-
 export default function Page() {
-  const [activeView, setActiveView] = useState<ViewMode>(getDefaultView)
+  const [activeView, setActiveView] = useState<ViewMode>('calendar')
+
+  useEffect(() => {
+    setActiveView(window.matchMedia('(min-width: 768px)').matches ? 'calendar' : 'list')
+  }, [])
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [viewingEvent, setViewingEvent] = useState<EventResponse | null>(null)
   const [editingEvent, setEditingEvent] = useState<EventResponse | null>(null)
