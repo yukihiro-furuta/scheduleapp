@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { updateEvent } from '../../api/events';
+import { updateEvent, deleteEvent } from '../../api/events';
 import type { EventCategory, EventResponse, EventStatus } from '../../types/event';
 import styles from './EditModal.module.css';
 
@@ -8,6 +8,7 @@ interface Props {
   event: EventResponse;
   onClose: () => void;
   onUpdated: () => void;
+  onDeleted: () => void;
 }
 
 function toTimeInput(t: string | null): string {
@@ -16,7 +17,7 @@ function toTimeInput(t: string | null): string {
   return t.slice(0, 5);
 }
 
-export function EditModal({ event, onClose, onUpdated }: Props) {
+export function EditModal({ event, onClose, onUpdated, onDeleted }: Props) {
   const [title, setTitle] = useState(event.title);
   const [description, setDescription] = useState(event.description ?? '');
   const [startDate, setStartDate] = useState(event.startDate);
@@ -27,6 +28,22 @@ export function EditModal({ event, onClose, onUpdated }: Props) {
   const [category, setCategory] = useState<EventCategory>(event.category ?? 'other');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  async function handleDelete() {
+    setSubmitting(true);
+    setError(null);
+    try {
+      await deleteEvent(event.id);
+      onDeleted();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '削除に失敗しました');
+      setConfirmDelete(false);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -166,12 +183,31 @@ export function EditModal({ event, onClose, onUpdated }: Props) {
           </div>
 
           <div className={styles.footer}>
-            <button className={styles.cancelBtn} type="button" onClick={onClose}>
-              キャンセル
-            </button>
-            <button className={styles.submitBtn} type="submit" disabled={submitting}>
-              {submitting ? '保存中...' : '保存'}
-            </button>
+            {confirmDelete ? (
+              <div className={styles.confirmDelete}>
+                <span className={styles.confirmText}>本当に削除しますか？</span>
+                <button className={styles.confirmYesBtn} type="button" onClick={handleDelete} disabled={submitting}>
+                  {submitting ? '削除中...' : '削除する'}
+                </button>
+                <button className={styles.cancelBtn} type="button" onClick={() => setConfirmDelete(false)} disabled={submitting}>
+                  キャンセル
+                </button>
+              </div>
+            ) : (
+              <>
+                <button className={styles.deleteBtn} type="button" onClick={() => setConfirmDelete(true)}>
+                  削除
+                </button>
+                <div className={styles.footerRight}>
+                  <button className={styles.cancelBtn} type="button" onClick={onClose}>
+                    キャンセル
+                  </button>
+                  <button className={styles.submitBtn} type="submit" disabled={submitting}>
+                    {submitting ? '保存中...' : '保存'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </form>
       </div>
