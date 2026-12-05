@@ -55,3 +55,11 @@ export async function updateEvent(id: string, payload: CreateEventPayload): Prom
   }
   return res.json() as Promise<EventResponse>;
 }
+
+export async function deleteEvent(id: string): Promise<void> {
+  const res = await fetch(`/api/events/${id}`, { method: 'DELETE' });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`API error: ${res.status} ${text}`);
+  }
+}

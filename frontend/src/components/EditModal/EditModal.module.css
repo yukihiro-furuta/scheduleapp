@@ -107,10 +107,65 @@
 
 .footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--color-border);
+}
+
+.footerRight {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.deleteBtn {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.deleteBtn:hover {
+  background: #fef2f2;
+}
+
+.confirmDelete {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.confirmText {
+  font-size: var(--font-size-sm);
+  color: #dc2626;
+  flex: 1;
+}
+
+.confirmYesBtn {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: #dc2626;
+  color: #fff;
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.confirmYesBtn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.confirmYesBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .cancelBtn {

@@ -59,6 +59,7 @@ export default function App() {
           event={editingEvent}
           onClose={() => setEditingEvent(null)}
           onUpdated={refresh}
+          onDeleted={refresh}
         />
       )}
     </div>
