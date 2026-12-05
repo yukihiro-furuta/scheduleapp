@@ -9,6 +9,7 @@ import { CalendarView } from './components/CalendarView/CalendarView';
 import { ListView } from './components/ListView/ListView';
 import { CreateModal } from './components/CreateModal/CreateModal';
 import { EditModal } from './components/EditModal/EditModal';
+import { DetailModal } from './components/DetailModal/DetailModal';
 import type { EventResponse, ViewMode } from './types/event';
 import styles from './App.module.css';
 
@@ -19,12 +20,22 @@ function getDefaultView(): ViewMode {
 export default function App() {
   const [activeView, setActiveView] = useState<ViewMode>(getDefaultView);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [viewingEvent, setViewingEvent] = useState<EventResponse | null>(null);
   const [editingEvent, setEditingEvent] = useState<EventResponse | null>(null);
   const {
     events, loading, error,
     currentMonth, activeFilter, activeCategoryFilter,
     setCurrentMonth, setActiveFilter, setActiveCategoryFilter, refresh,
   } = useEvents();
+
+  function openDetail(event: EventResponse) {
+    setViewingEvent(event);
+  }
+
+  function openEdit(event: EventResponse) {
+    setViewingEvent(null);
+    setEditingEvent(event);
+  }
 
   return (
     <div className={styles.app}>
@@ -42,16 +53,24 @@ export default function App() {
         {loading && <div className={styles.loading}>読み込み中...</div>}
         {error && <div className={styles.error}>{error}</div>}
         {!loading && !error && activeView === 'calendar' && (
-          <CalendarView events={events} currentMonth={currentMonth} onEdit={setEditingEvent} />
+          <CalendarView events={events} currentMonth={currentMonth} onEdit={openDetail} />
         )}
         {!loading && !error && activeView === 'list' && (
-          <ListView events={events} onEdit={setEditingEvent} />
+          <ListView events={events} onEdit={openDetail} />
         )}
       </main>
       {showCreateModal && (
         <CreateModal
           onClose={() => setShowCreateModal(false)}
           onCreated={refresh}
+        />
+      )}
+      {viewingEvent && (
+        <DetailModal
+          event={viewingEvent}
+          onClose={() => setViewingEvent(null)}
+          onEdit={openEdit}
+          onDeleted={refresh}
         />
       )}
       {editingEvent && (
