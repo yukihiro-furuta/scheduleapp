@@ -8,16 +8,16 @@
 ## スクリーンショット
 
 ### カレンダー画面
-![カレンダー画面](docs/images/screenshot-calendar.jpg)
+![カレンダー画面](DOCS/images/screenshot-calendar.jpg)
 
 ### スケジュールリスト画面
-![スケジュールリスト画面](docs/images/screenshot-list.jpg)
+![スケジュールリスト画面](DOCS/images/screenshot-list.jpg)
 
 ### スケジュール新規登録画面
-![スケジュール新規登録画面](docs/images/screenshot-form.jpg)
+![スケジュール新規登録画面](DOCS/images/screenshot-form.jpg)
 
 ### 既存スケジュール編集画面
-![既存スケジュール編集画面](docs/images/screenshot-edit.jpg)
+![既存スケジュール編集画面](DOCS/images/screenshot-edit.jpg)
 
 ---
 
